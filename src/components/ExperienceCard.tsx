@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 
 type ExperienceStripProps = {
   name: string
@@ -6,21 +6,20 @@ type ExperienceStripProps = {
   description: string
   href: string
   logoSrc: string
-  index?: number
 }
 
-export function ExperienceStrip({ name, role, description, href, logoSrc, index = 0 }: ExperienceStripProps) {
+export function ExperienceStrip({ name, role, description, href, logoSrc }: ExperienceStripProps) {
   return (
-    <a className="position" href={href} target="_blank" rel="noreferrer" style={{ '--i': index } as CSSProperties}>
-      <span className="logo-tile">
-        <img className="logo" src={logoSrc} alt="" width={28} height={28} loading="lazy" />
+    <a className="row work" href={href} target="_blank" rel="noreferrer">
+      <span className="work-logo">
+        <img src={logoSrc} alt="" width={28} height={28} loading="lazy" />
       </span>
-      <div className="title">
+      <span className="work-head">
         <b>{name}</b>
-        <span>{role}</span>
-      </div>
-      <svg className="position-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7.5 6H14v6.5" /></svg>
-      <p>{description}</p>
+        <span className="work-role">{role}</span>
+      </span>
+      <ArrowUpRight className="work-arrow" size={16} strokeWidth={1.75} aria-hidden="true" />
+      <p className="work-desc">{description}</p>
     </a>
   )
 }

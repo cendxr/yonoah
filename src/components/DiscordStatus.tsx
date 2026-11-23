@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { ArrowUpRight, Gamepad2 } from 'lucide-react'
 
 type Status = 'online' | 'idle' | 'dnd' | 'offline'
 
@@ -132,7 +133,7 @@ function Art({ src }: { src: string | null | undefined }) {
   return <img className="dc-art" src={src} alt="" width={44} height={44} decoding="async" onError={() => setFailed(true)} />
 }
 
-export function DiscordStatus({ userId, visible }: { userId: string; visible: boolean }) {
+export function DiscordStatus({ userId }: { userId: string }) {
   const presence = useLanyard(userId)
   const spotify = presence?.listening_to_spotify ? presence.spotify : null
   const activity = presence?.activities.find((a) => a.type !== 4 && a.name !== 'Spotify') ?? null
@@ -174,9 +175,7 @@ export function DiscordStatus({ userId, visible }: { userId: string; visible: bo
     const sub = [activity.details, activity.state].filter(Boolean).join(' · ')
     line = (
       <div className="dc-now">
-        <span className="dc-glyph" aria-hidden="true">
-          <svg viewBox="0 0 16 16"><path d="M5 5.5v2M4 6.5h2M10.25 6h.01M11.75 7.5h.01M4.6 3.5h6.8a3 3 0 0 1 2.9 2.2l.9 3.4a2 2 0 0 1-3.4 1.9L10.5 9.5h-5l-1.3 1.5A2 2 0 0 1 .8 9.1l.9-3.4a3 3 0 0 1 2.9-2.2Z" /></svg>
-        </span>
+        <Gamepad2 className="dc-glyph" size={14} strokeWidth={1.75} aria-hidden="true" />
         <span>{VERB[activity.type] ?? 'Playing'}</span>
         <b>{activity.name}</b>
       </div>
@@ -193,28 +192,28 @@ export function DiscordStatus({ userId, visible }: { userId: string; visible: bo
   }
 
   return (
-    <aside className="card dc" data-status={status} data-visible={visible || undefined} aria-label="Discord status" aria-live="polite">
-      <div className="card-head">
-        <span className="card-label">Discord</span>
-        <span className="dc-status"><i />{STATUS_LABEL[status]}</span>
-      </div>
+    <div className="row dc" data-status={status} aria-label="Discord status" aria-live="polite" role="group">
       <div className="dc-row">
         <div className="dc-av">
           <img src={avatar} alt="" width={44} height={44} decoding="async" onError={() => setAvatarFailed(true)} />
           <span className="dc-dot" />
         </div>
         <div className="dc-body">
-          <span className="dc-name">{name}</span>
+          <span className="dc-name">
+            {name}
+            <span className="dc-status">{STATUS_LABEL[status]}</span>
+          </span>
           {line ?? <span className="dc-idle">{status === 'offline' ? 'Not online right now' : 'No activity right now'}</span>}
         </div>
         <Art src={art} />
+        {!meta && (
+          <a className="dc-link" href={`https://discord.com/users/${user.id}`} target="_blank" rel="noreferrer" aria-label={`@${user.username} on Discord`}>
+            <span>@{user.username}</span>
+            <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        )}
       </div>
-      {meta ?? (
-        <div className="dc-foot">
-          <span>@{user.username}</span>
-          <a href={`https://discord.com/users/${user.id}`} target="_blank" rel="noreferrer">View profile</a>
-        </div>
-      )}
-    </aside>
+      {meta}
+    </div>
   )
 }

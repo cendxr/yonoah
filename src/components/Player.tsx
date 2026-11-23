@@ -1,11 +1,13 @@
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { Pause, Play, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from 'lucide-react'
 import type { Track } from '../tracks'
+import { audioLevel } from '../level'
 
-export type PlayerHandle = { play: () => void }
+export type PlayerHandle = { play: () => void; toggle: () => void }
 
 type PlayerProps = {
   tracks: Track[]
-  visible: boolean
+  onPlayingChange?: (playing: boolean) => void
   ref?: Ref<PlayerHandle>
 }
 
@@ -28,11 +30,13 @@ function initials(title: string) {
     .join('')
 }
 
+const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const
+
 function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-export function Player({ tracks, visible, ref }: PlayerProps) {
+export function Player({ tracks, onPlayingChange, ref }: PlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const ctxRef = useRef<AudioContext | null>(null)
   const gainRef = useRef<GainNode | null>(null)
@@ -151,7 +155,11 @@ export function Player({ tracks, visible, ref }: PlayerProps) {
     }
   }
 
-  useImperativeHandle(ref, () => ({ play }))
+  useImperativeHandle(ref, () => ({ play, toggle: () => (wantPlayRef.current ? pause() : play()) }))
+
+  useEffect(() => {
+    onPlayingChange?.(playing)
+  }, [playing, onPlayingChange])
 
   // A new source loads when the index changes; keep playing if we were.
   useEffect(() => {
@@ -186,8 +194,10 @@ export function Player({ tracks, visible, ref }: PlayerProps) {
     const analyser = analyserRef.current
     if (!playing || !analyser || reducedMotion()) {
       root.style.setProperty('--level', '0')
+      audioLevel.value = 0
       return
     }
+    window.dispatchEvent(new Event('yonoah:level'))
     const bins = new Uint8Array(analyser.frequencyBinCount)
     let smooth = 0
     let frame = 0
@@ -198,12 +208,14 @@ export function Player({ tracks, visible, ref }: PlayerProps) {
       const raw = sum / (19 * 255)
       const shaped = Math.min(1, Math.max(0, (raw - 0.35) * 2.2))
       smooth += (shaped - smooth) * 0.12
-      root.style.setProperty('--level', (mutedRef.current ? 0 : smooth).toFixed(3))
+      audioLevel.value = mutedRef.current ? 0 : smooth
+      root.style.setProperty('--level', audioLevel.value.toFixed(3))
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(frame)
+      audioLevel.value = 0
       root.style.setProperty('--level', '0')
     }
   }, [playing])
@@ -211,9 +223,10 @@ export function Player({ tracks, visible, ref }: PlayerProps) {
   if (!track) return null
   const progress = duration ? Math.min(100, (time / duration) * 100) : 0
   const level = muted ? 0 : volume
+  const VolumeIcon = level === 0 ? VolumeX : level < 0.5 ? Volume1 : Volume2
 
   return (
-    <aside className="card player" data-visible={visible || undefined} data-playing={playing || undefined} aria-label="Music player" inert={!visible || undefined}>
+    <div className="row player" data-playing={playing || undefined} aria-label="Music player" role="group">
       <audio
         ref={audioRef}
         src={track.file}
@@ -223,33 +236,26 @@ export function Player({ tracks, visible, ref }: PlayerProps) {
         onEnded={() => go(1, false)}
       />
 
-      <div className="card-head">
-        <span className="card-label">Music</span>
-        {count > 1 && <span className="card-meta">{index + 1} / {count}</span>}
-      </div>
-
-      <div className="player-row">
+      <div className="player-top">
         <div className="player-art">
           {track.art ? <img src={track.art} alt="" width={96} height={96} /> : <span>{initials(track.title)}</span>}
-          <span className="player-eq" aria-hidden="true"><i /><i /><i /><i /></span>
         </div>
         <div className="player-meta" aria-live="polite">
           <span className="player-title">{track.title}</span>
-          <span className="player-artist">{track.artist}</span>
+          <span className="player-artist">
+            {track.artist}
+            {count > 1 && <span className="player-count"> · {index + 1}/{count}</span>}
+          </span>
         </div>
         <div className="player-controls">
-          <button type="button" className="player-btn" aria-label="Previous track" onClick={() => go(-1)}>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5v10" /><path className="fill" d="M15 5.6v8.8a.6.6 0 0 1-.92.5L8.2 10.5a.6.6 0 0 1 0-1l5.88-4.4a.6.6 0 0 1 .92.5Z" /></svg>
+          <button type="button" className="icon-btn" aria-label="Previous track" onClick={() => go(-1)}>
+            <SkipBack {...ICON} />
           </button>
-          <button type="button" className="player-btn player-main" aria-label={playing ? 'Pause' : 'Play'} onClick={playing ? pause : play}>
-            {playing ? (
-              <svg viewBox="0 0 20 20" aria-hidden="true"><rect className="fill" x="5.5" y="4.5" width="3" height="11" rx="1" /><rect className="fill" x="11.5" y="4.5" width="3" height="11" rx="1" /></svg>
-            ) : (
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path className="fill" d="M6.5 4.9v10.2a.8.8 0 0 0 1.2.68l8.1-5.1a.8.8 0 0 0 0-1.36L7.7 4.22a.8.8 0 0 0-1.2.68Z" /></svg>
-            )}
+          <button type="button" className="icon-btn icon-btn-main" aria-label={playing ? 'Pause' : 'Play'} onClick={playing ? pause : play}>
+            {playing ? <Pause {...ICON} fill="currentColor" strokeWidth={0} /> : <Play {...ICON} fill="currentColor" strokeWidth={0} />}
           </button>
-          <button type="button" className="player-btn" aria-label="Next track" onClick={() => go(1)}>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14.5 5v10" /><path className="fill" d="M5 5.6v8.8a.6.6 0 0 0 .92.5l5.88-4.4a.6.6 0 0 0 0-1l-5.88-4.4A.6.6 0 0 0 5 5.6Z" /></svg>
+          <button type="button" className="icon-btn" aria-label="Next track" onClick={() => go(1)}>
+            <SkipForward {...ICON} />
           </button>
         </div>
       </div>
@@ -257,7 +263,7 @@ export function Player({ tracks, visible, ref }: PlayerProps) {
       <div className="player-timeline">
         <span className="player-time">{formatTime(time)}</span>
         <input
-          className="player-range"
+          className="range"
           type="range"
           min={0}
           max={duration || 0}
@@ -274,15 +280,11 @@ export function Player({ tracks, visible, ref }: PlayerProps) {
         />
         <span className="player-time">{formatTime(duration)}</span>
         <div className="player-volume">
-          <button type="button" className="player-btn player-mute" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted((m) => !m)}>
-            {level === 0 ? (
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path className="fill" d="M3.5 8v4h3l4 3.5v-11l-4 3.5h-3Z" /><path d="m13.5 8 4 4m0-4-4 4" /></svg>
-            ) : (
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path className="fill" d="M3.5 8v4h3l4 3.5v-11l-4 3.5h-3Z" /><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5.5a6.4 6.4 0 0 1 0 9" /></svg>
-            )}
+          <button type="button" className="icon-btn icon-btn-sm" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted((m) => !m)}>
+            <VolumeIcon {...ICON} size={15} />
           </button>
           <input
-            className="player-range player-level"
+            className="range range-level"
             type="range"
             min={0}
             max={1}
@@ -297,6 +299,6 @@ export function Player({ tracks, visible, ref }: PlayerProps) {
           />
         </div>
       </div>
-    </aside>
+    </div>
   )
 }

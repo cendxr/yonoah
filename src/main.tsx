@@ -1,5 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 import App from './App'
 import Maintenance from './Maintenance'
 import { MAINTENANCE_UNTIL } from './config'
@@ -36,7 +38,6 @@ async function hasPreviewAccess() {
 
 async function start() {
   const showSite = !maintenanceActive() || (await hasPreviewAccess().catch(() => false))
-  if (showSite) document.documentElement.classList.add('gate')
   createRoot(document.getElementById('root')!).render(
     <StrictMode>{showSite ? <App /> : <Maintenance />}</StrictMode>,
   )
