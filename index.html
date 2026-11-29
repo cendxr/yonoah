@@ -1,29 +1,47 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Noah · Software developer</title>
-    <meta name="description" content="Software developer with a passion for technology, the outdoors, and spending quality time with friends and family." />
+    <title>Noah · living, learning, building.</title>
+    <meta name="description" content="Noah (@yonoah). Software developer with a passion for technology, the outdoors, and spending quality time with friends and family." />
     <meta name="author" content="Noah" />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#fef8ec" />
+
+    <!-- Follows the device unless a manual theme choice is saved. Applied before first paint. -->
+    <script>
+      (function () {
+        var theme = null
+        try { theme = localStorage.getItem('yonoah-theme') } catch (e) {}
+        if (theme !== 'dark' && theme !== 'light') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#1c1c1e' : '#fef8ec')
+      })()
+    </script>
 
     <!-- Share previews (Discord, iMessage, X, etc.) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Noah" />
     <meta property="og:url" content="https://yonoah.xyz/" />
-    <meta property="og:title" content="Noah · Software developer" />
+    <meta property="og:title" content="Noah · living, learning, building." />
     <meta property="og:description" content="Software developer with a passion for technology, the outdoors, and spending quality time with friends and family." />
     <meta property="og:image" content="https://yonoah.xyz/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="noah" />
+    <meta property="og:image:alt" content="Noah: living, learning, building." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Noah · Software developer" />
+    <meta name="twitter:site" content="@heyyonoah" />
+    <meta name="twitter:creator" content="@heyyonoah" />
+    <meta name="twitter:title" content="Noah · living, learning, building." />
     <meta name="twitter:description" content="Software developer with a passion for technology, the outdoors, and spending quality time with friends and family." />
     <meta name="twitter:image" content="https://yonoah.xyz/og-image.png" />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/img/avatar-720.webp" as="image" type="image/webp" fetchpriority="high" />
   </head>
   <body>
     <div id="root"></div>

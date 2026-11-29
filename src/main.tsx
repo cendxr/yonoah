@@ -8,7 +8,7 @@ import { MAINTENANCE_UNTIL } from './config'
 import './styles.css'
 
 // Set to false to bring the full site back for everyone.
-const MAINTENANCE_MODE = true
+const MAINTENANCE_MODE = false
 
 // Maintenance only applies until the countdown deadline (src/config.ts).
 const maintenanceActive = () => MAINTENANCE_MODE && Date.now() < Date.parse(MAINTENANCE_UNTIL)
