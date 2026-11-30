@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import type { Link } from '../content'
+import { DISCORD_USER_ID } from '../config'
+import { STATUS_LABEL, statusOf, useLanyard } from './StatusDot'
 
 function IconX() {
   return (
@@ -40,21 +43,38 @@ const ICONS: Record<string, () => ReactNode> = {
   Discord: IconDiscord,
 }
 
+function DiscordStatus() {
+  const status = statusOf(useLanyard(DISCORD_USER_ID))
+  if (!DISCORD_USER_ID || !status) return null
+  return (
+    <span className="tile-status" data-status={status}>
+      <i aria-hidden="true" />
+      {STATUS_LABEL[status]}
+    </span>
+  )
+}
+
 export function Elsewhere({ items }: { items: Link[] }) {
   return (
-    <div className="elsewhere">
-      <span className="elsewhere-label">elsewhere</span>
-      <div className="pill">
-        {items.map((link) => {
-          const Icon = ICONS[link.label]
-          return (
-            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={`${link.label} ${link.handle}`}>
-              {Icon ? <Icon /> : null}
-              <span className="pill-text">{link.handle}</span>
+    <ul className="tiles">
+      {items.map((link) => {
+        const Icon = ICONS[link.label]
+        return (
+          <li key={link.label}>
+            <a className="tile" href={link.href} target="_blank" rel="noreferrer" aria-label={`${link.label}, ${link.handle}`}>
+              <span className="tile-icon">{Icon ? <Icon /> : null}</span>
+              <ArrowUpRight className="tile-arrow" size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span className="tile-text">
+                <b>{link.label}</b>
+                <span className="tile-handle">
+                  {link.handle}
+                  {link.label === 'Discord' ? <DiscordStatus /> : null}
+                </span>
+              </span>
             </a>
-          )
-        })}
-      </div>
-    </div>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

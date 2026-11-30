@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 
-type Status = 'online' | 'idle' | 'dnd' | 'offline'
+export type Status = 'online' | 'idle' | 'dnd' | 'offline'
 
 type Presence = {
   discord_user: unknown
   discord_status: Status
 }
 
-const LABEL: Record<Status, string> = {
+export const STATUS_LABEL: Record<Status, string> = {
   online: 'Online',
   idle: 'Idle',
   dnd: 'Do not disturb',
@@ -21,7 +21,7 @@ function isPresence(value: unknown): value is Presence {
   return !!value && typeof value === 'object' && 'discord_user' in value && 'discord_status' in value
 }
 
-function useLanyard(id: string) {
+export function useLanyard(id: string) {
   const [presence, setPresence] = useState<Presence | null>(null)
 
   useEffect(() => {
@@ -88,9 +88,14 @@ function useLanyard(id: string) {
   return presence
 }
 
+export function statusOf(presence: Presence | null): Status | null {
+  if (!presence) return null
+  return STATUS_LABEL[presence.discord_status] ? presence.discord_status : 'offline'
+}
+
 export function StatusDot({ userId }: { userId: string }) {
   const presence = useLanyard(userId)
-  if (!userId || !presence) return null
-  const status: Status = LABEL[presence.discord_status] ? presence.discord_status : 'offline'
-  return <span className="status-dot" data-status={status} title={LABEL[status]} aria-label={LABEL[status]} />
+  const status = statusOf(presence)
+  if (!userId || !status) return null
+  return <span className="status-dot" data-status={status} title={`Discord: ${STATUS_LABEL[status]}`} role="img" aria-label={`Discord: ${STATUS_LABEL[status]}`} />
 }

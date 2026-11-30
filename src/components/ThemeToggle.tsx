@@ -22,7 +22,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#1c1c1e' : '#fef8ec')
+    ?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff')
 }
 
 // Follows the device until a manual choice is saved; that choice then overrides the device.
@@ -52,7 +52,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="icon-btn icon-btn-sm theme-toggle"
+      className="icon-btn theme-toggle"
       aria-label={`Switch to ${next} theme`}
       onClick={() => {
         setTheme(next)
@@ -63,7 +63,7 @@ export function ThemeToggle() {
         }
       }}
     >
-      {theme === 'dark' ? <Sun size={15} strokeWidth={1.75} aria-hidden="true" /> : <Moon size={15} strokeWidth={1.75} aria-hidden="true" />}
+      {theme === 'dark' ? <Sun size={16} strokeWidth={1.75} aria-hidden="true" /> : <Moon size={16} strokeWidth={1.75} aria-hidden="true" />}
     </button>
   )
 }
