@@ -1,28 +1,14 @@
 import { Elsewhere } from './components/Elsewhere'
-import { StatusDot } from './components/StatusDot'
-import { ThemeToggle } from './components/ThemeToggle'
-import { DISCORD_USER_ID } from './config'
-import { ABOUT, HANDLE, LINKS, NAME, TAGLINE } from './content'
+import { Footer } from './components/Footer'
+import { Nav } from './components/Nav'
+import { ABOUT, LINKS, NAME, TAGLINE } from './content'
 
 function App() {
-  const year = new Date().getFullYear()
-
   return (
     <div className="site">
       <a className="skip" href="#main">Skip to content</a>
 
-      <header className="nav">
-        <div className="nav-inner">
-          <a className="who" href="#top" aria-label={`${NAME}, @${HANDLE}`}>
-            <span className="who-icon">
-              <img src="/img/avatar-160.webp" alt="" width={24} height={24} />
-              <StatusDot userId={DISCORD_USER_ID} />
-            </span>
-            <b className="handle">@{HANDLE}</b>
-          </a>
-          <ThemeToggle />
-        </div>
-      </header>
+      <Nav />
 
       <main id="main">
         <section className="hero" id="top">
@@ -47,10 +33,7 @@ function App() {
         </section>
       </main>
 
-      <footer className="foot">
-        <span>© {year} {NAME}</span>
-        <span>yonoah.xyz</span>
-      </footer>
+      <Footer />
     </div>
   )
 }

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import type { Link } from '../content'
 import { DISCORD_USER_ID } from '../config'
-import { STATUS_LABEL, statusOf, useLanyard } from './StatusDot'
+import { STATUS_LABEL, StatusIcon, statusOf, useLanyard } from './StatusDot'
 
 function IconX() {
   return (
@@ -48,7 +48,7 @@ function DiscordStatus() {
   if (!DISCORD_USER_ID || !status) return null
   return (
     <span className="tile-status" data-status={status}>
-      <i aria-hidden="true" />
+      <StatusIcon status={status} size={12} />
       {STATUS_LABEL[status]}
     </span>
   )

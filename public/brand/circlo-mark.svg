@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 124" fill="none" role="img" aria-label="Circlo">
+  <!-- Refined from Circlo's existing C-in-circle mark. Open C with a centered disc. -->
+  <path fill="currentColor" d="M62 0C27.758 0 0 27.758 0 62s27.758 62 62 62c19.7 0 37.21-9.18 48.56-23.47L91.2 83.4C84.4 91.1 74.4 96 62 96 43.222 96 28 80.778 28 62S43.222 28 62 28c12.4 0 22.4 4.9 29.2 12.6l19.36-17.13C99.21 9.18 81.7 0 62 0Z"/>
+  <circle cx="62" cy="62" r="17" fill="currentColor"/>
+</svg>
